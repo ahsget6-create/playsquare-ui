@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Square | بلاي سكوير — منصة الرياضات الإلكترونية</title>
+
+  <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ps: {
+              bg: '#090A0F',
+              surface: '#0F111A',
+              card: '#161925',
+              cardHover: '#1D2130',
+              border: '#24293D',
+              cyan: '#00F0FF',
+              purple: '#8A2BE2',
+              emerald: '#00E676',
+              amber: '#FFB020',
+              rose: '#FF3B6B'
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            inter: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #090A0F;
+      --bg-card: #161925;
+      --accent-cyan: #00F0FF;
+      --accent-purple: #8A2BE2;
+      --accent-emerald: #00E676;
+    }
+
+    html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+    html[dir="ltr"] body { font-family: 'Inter', sans-serif; }
+
+    body {
+      background-color: var(--bg-main);
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Esports Grid Background */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Glassmorphism Navbar */
+    .glass-nav {
+      background: rgba(9, 10, 15, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(36, 41, 61, 0.8);
+    }
+
+    /* Neon Glow Utilities */
+    .glow-cyan { box-shadow: 0 0 24px rgba(0, 240, 255, 0.22); }
+    .glow-purple { box-shadow: 0 0 24px rgba(138, 43, 226, 0.26); }
+    .glow-emerald { box-shadow: 0 0 20px rgba(0, 230, 118, 0.2); }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #00F0FF 0%, #A855F7 60%, #00E676 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Smooth View Transitions */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Live Pulse Dot */
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.45; }
+    }
+    .live-dot {
+      animation: livePulse 1.6s infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090A0F; }
+    ::-webkit-scrollbar-thumb { background: #24293D; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #363E5C; }
+
+    /* Hide scrollbar for horizontal pill bar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col selection:bg-ps-cyan/30 selection:text-ps-cyan">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="glass-nav sticky top-0 z-40 w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ps-cyan via-ps-purple to-ps-emerald p-[2px] glow-cyan transition-transform group-hover:scale-105">
+          <div class="w-full h-full bg-ps-bg rounded-[10px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-ps-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+        </div>
+        <div class="flex flex-col text-start leading-tight">
+          <span class="font-extrabold text-lg tracking-wide text-white flex items-center gap-1">
+            Play<span class="text-ps-cyan">Square</span>
+          </span>
+          <span class="text-[11px] text-gray-400 font-medium" data-i18n="brandTag">منصة الرياضات الإلكترونية</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-ps-surface/80 p-1.5 rounded-2xl border border-ps-border">
+        <button data-nav="home" onclick="navigate('home')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all"></button>
+        <button data-nav="explorer" onclick="navigate('explorer')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all"></button>
+        <button data-nav="profile" onclick="navigate('profile')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all"></button>
+      </nav>
+
+      <!-- Actions: Language Switcher, README, Profile Mini -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ps-card hover:bg-ps-cardHover border border-ps-border hover:border-ps-cyan/50 text-xs sm:text-sm font-bold text-gray-200 transition-all" title="Switch Language">
+          <svg class="w-4 h-4 text-ps-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+          </svg>
+          <span id="langToggleLabel">EN</span>
+        </button>
+
+        <!-- About / README Modal Button -->
+        <button onclick="openReadmeModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ps-card hover:bg-ps-cardHover border border-ps-border hover:border-ps-purple/50 text-xs font-semibold text-gray-300 transition-all">
+          <svg class="w-4 h-4 text-ps-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span data-i18n="aboutBtn">عن المشروع</span>
+        </button>
+
+        <!-- Player Avatar Quick Access -->
+        <button onclick="navigate('profile')" class="flex items-center gap-2 p-1 pe-3 rounded-full bg-ps-card hover:bg-ps-cardHover border border-ps-border hover:border-ps-emerald/50 transition-all">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-ps-purple to-ps-cyan flex items-center justify-center font-black text-xs text-ps-bg">
+            Z9
+          </div>
+          <span class="hidden lg:inline text-xs font-bold text-white">Zaid_99</span>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-ps-card border border-ps-border text-gray-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-ps-border bg-ps-surface px-4 py-3 space-y-2">
+      <button onclick="navigate('home'); toggleMobileMenu();" class="w-full text-start px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-200 hover:bg-ps-card" data-i18n="navHome">الرئيسية</button>
+      <button onclick="navigate('explorer'); toggleMobileMenu();" class="w-full text-start px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-200 hover:bg-ps-card" data-i18n="navExplorer">استعراض البطولات</button>
+      <button onclick="navigate('profile'); toggleMobileMenu();" class="w-full text-start px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-200 hover:bg-ps-card" data-i18n="navProfile">الملف الشخصي</button>
+      <button onclick="openReadmeModal(); toggleMobileMenu();" class="w-full text-start px-4 py-2.5 rounded-xl text-sm font-semibold text-ps-purple hover:bg-ps-card" data-i18n="aboutBtn">عن المشروع (README)</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main id="appRoot" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Dynamic Views Rendered via JS -->
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-ps-border bg-ps-surface/60 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-ps-emerald"></span>
+        <span data-i18n="footerBrand">Play Square © 2026 — نموذج واجهة مستخدم تفاعلي (UI/UX Prototype)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="openReadmeModal()" class="hover:text-ps-cyan transition-colors" data-i18n="footerReadme">README / النشر على GitHub Pages</button>
+        <span class="text-ps-border">|</span>
+        <span class="text-xs text-gray-500">HTML • Tailwind • Vanilla JS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== REGISTRATION MODAL ==================== -->
+  <div id="registerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-ps-card border border-ps-border rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in relative">
+      <button onclick="closeRegisterModal()" class="absolute top-4 end-4 p-2 rounded-xl bg-ps-surface hover:bg-ps-border text-gray-400 hover:text-white transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div id="registerModalBody">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== README / ABOUT MODAL ==================== -->
+  <div id="readmeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-ps-card border border-ps-border rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-2xl fade-in relative">
+      <button onclick="closeReadmeModal()" class="absolute top-4 end-4 p-2 rounded-xl bg-ps-surface hover:bg-ps-border text-gray-400 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="readmeModalBody">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-6 start-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-ps-card border border-ps-emerald/60 text-white text-sm font-bold shadow-2xl glow-emerald items-center gap-2.5">
+    <svg class="w-5 h-5 text-ps-emerald shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* ------------------------------------------------------------
+       1. TRANSLATIONS (i18n) — Arabic (RTL) & English (LTR)
+    ------------------------------------------------------------ */
+    const I18N = {
+      ar: {
+        brandTag: 'منصة الرياضات الإلكترونية',
+        navHome: 'الرئيسية',
+        navExplorer: 'استعراض البطولات',
+        navProfile: 'الملف الشخصي',
+        aboutBtn: 'عن المشروع',
+        footerBrand: 'Play Square © 2026 — نموذج واجهة مستخدم تفاعلي (UI/UX Prototype)',
+        footerReadme: 'README / النشر على GitHub Pages',
+        heroBadge: 'البطولة المميزة • جارية الآن',
+        heroCta: 'انضم الآن',
+        heroDetails: 'عرض التفاصيل',
+        prizePool: 'مجموع الجوائز',
+        startsIn: 'ينتهي التسجيل خلال',
+        days: 'يوم',
+        hours: 'ساعة',
+        mins: 'دقيقة',
+        secs: 'ثانية',
+        categoriesTitle: 'تصنيف الألعاب السريع',
+        allGames: 'الكل',
+        activeTitle: 'بطولات نشطة',
+        activeSub: 'منافسات جارية الآن بمواجهات حماسية',
+        upcomingTitle: 'بطولات قادمة',
+        upcomingSub: 'احجز مقعدك قبل اكتمال العدد',
+        viewAll: 'عرض الكل',
+        slotsLeft: 'مقعد متبقي',
+        slotsFull: 'مكتمل',
+        of: 'من',
+        statusLive: 'مباشر الآن',
+        statusOpen: 'متاح للتسجيل',
+        statusFinished: 'منتهي',
+        formatSolo: 'فردي',
+        formatSquad: 'فرق',
+        explorerTitle: 'استعراض البطولات',
+        explorerSub: 'اكتشف البطولات المناسبة لمهاراتك وشارك في المنافسات الإقليمية',
+        searchPlaceholder: 'ابحث باسم البطولة أو اللعبة...',
+        filterGame: 'اللعبة',
+        filterStatus: 'الحالة',
+        filterFormat: 'نوع اللعب',
+        allStatuses: 'جميع الحالات',
+        allFormats: 'الكل (فردي/فرق)',
+        noResults: 'لا توجد بطولات تطابق خيارات البحث الحالية.',
+        resetFilters: 'إعادة ضبط الفلاتر',
+        backToExplorer: 'العودة للبطولات',
+        registerNow: 'سجّل الآن',
+        registeredBadge: 'مسجّل في البطولة',
+        tabOverview: 'نظرة عامة والقواعد',
+        tabBracket: 'جدول المباريات',
+        tabPrizes: 'الجوائز',
+        rulesHeading: 'قواعد البطولة الأساسية',
+        infoHeading: 'معلومات سريعة',
+        labelDate: 'التاريخ',
+        labelRegion: 'المنطقة',
+        labelServer: 'السيرفر',
+        labelEntry: 'رسوم الدخول',
+        freeEntry: 'مجاني',
+        roundQuarter: 'ربع النهائي',
+        roundSemi: 'نصف النهائي',
+        roundFinal: 'النهائي الكبير',
+        prize1st: 'المركز الأول',
+        prize2nd: 'المركز الثاني',
+        prize3rd: 'المركز الثالث',
+        prizeMVP: 'أفضل لاعب (MVP)',
+        regTitle: 'التسجيل في البطولة',
+        regSubtitle: 'أكمل بياناتك لتأكيد مقعدك فوراً (نموذج تجريبي)',
+        regGamertag: 'اسم اللاعب (In-Game Name)',
+        regTeam: 'اسم الفريق (اختياري للفرق)',
+        regDiscord: 'حساب ديسكورد',
+        regConfirm: 'تأكيد التسجيل',
+        regSuccessTitle: 'تم تسجيلك بنجاح!',
+        regSuccessMsg: 'تم تأكيد مشاركتك في البطولة ضمن النموذج التجريبي. حظاً موفقاً!',
+        regClose: 'إغلاق',
+        profileRank: 'المصنف #14 إقليمياً',
+        profileTeam: 'فريق: Falcon Nova (قائد)',
+        profileBio: 'لاعب تنافسي متخصص في ألعاب التصويب التكتيكي، شغوف ببناء فرق منظمة والمشاركة في بطولات الشرق الأوسط.',
+        statWinRate: 'نسبة الفوز',
+        statTournaments: 'البطولات',
+        statEarnings: 'إجمالي الجوائز',
+        statMvp: 'جوائز MVP',
+        achievementsTitle: 'الإنجازات والأوسمة',
+        historyTitle: 'سجل البطولات السابقة',
+        placeLabel: 'المركز',
+        toastLang: 'تم التبديل إلى اللغة العربية (RTL)',
+        toastReg: 'تم تأكيد تسجيلك في البطولة بنجاح!',
+        readmeTitle: 'حول مشروع Play Square (README)',
+        readmeDesc: 'منصة ألعاب ورياضات إلكترونية تفاعلية صُممت كأصل رقمي احترافي في معرض الأعمال (UI/UX Portfolio Prototype) بأسلوب داكن حديث ودعم كامل للغتين العربية (RTL) والإنجليزية (LTR).',
+        readmeFeatures: 'أبرز المميزات',
+        readmeDeploy: 'طريقة النشر على GitHub Pages',
+        readmeF1: 'تصميم Dark Mode أنيق مع لمسات نيون هادئة (سماوي / بنفسجي / أخضر زمردي).',
+        readmeF2: 'تحويل فوري وسلس بين العربية (RTL) والإنجليزية (LTR) مع ترجمة كافة البيانات.',
+        readmeF3: '4 شاشات متكاملة: الرئيسية، مستكشف البطولات بفلاتر ذكية، تفاصيل البطولة مع Bracket وجوائز، والملف الشخصي للاعب.',
+        readmeF4: 'ملف واحد مستقل (Single-File HTML) لا يحتاج إلى أدوات بناء (Zero Build Step).',
+        readmeStep1: '1. أنشئ مستودعاً جديداً على GitHub باسم play-square.',
+        readmeStep2: '2. ارفع هذا الملف باسم index.html إلى الفرع الرئيسي (main).',
+        readmeStep3: '3. انتقل إلى Settings ← Pages ثم اختر Branch: main واضغط Save.',
+        readmeStep4: '4. سيصبح موقعك متاحاً فوراً على رابط github.io الخاص بك!'
+      },
+      en: {
+        brandTag: 'Esports & Gaming Hub',
+        navHome: 'Home',
+        navExplorer: 'Tournaments',
+        navProfile: 'Profile',
+        aboutBtn: 'About',
+        footerBrand: 'Play Square © 2026 — Interactive UI/UX Prototype',
+        footerReadme: 'README / GitHub Pages Deploy',
+        heroBadge: 'Featured Tournament • Live Now',
+        heroCta: 'Join Now',
+        heroDetails: 'View Details',
+        prizePool: 'Prize Pool',
+        startsIn: 'Registration closes in',
+        days: 'Days',
+        hours: 'Hrs',
+        mins: 'Min',
+        secs: 'Sec',
+        categoriesTitle: 'Quick Game Filter',
+        allGames: 'All Games',
+        activeTitle: 'Active Tournaments',
+        activeSub: 'Live competitions happening right now',
+        upcomingTitle: 'Upcoming Tournaments',
+        upcomingSub: 'Lock your slot before registration fills up',
+        viewAll: 'View All',
+        slotsLeft: 'slots left',
+        slotsFull: 'Full',
+        of: 'of',
+        statusLive: 'Live Now',
+        statusOpen: 'Open',
+        statusFinished: 'Finished',
+        formatSolo: 'Solo',
+        formatSquad: 'Squad',
+        explorerTitle: 'Tournaments Explorer',
+        explorerSub: 'Find competitions tailored to your game and region',
+        searchPlaceholder: 'Search tournament or game...',
+        filterGame: 'Game',
+        filterStatus: 'Status',
+        filterFormat: 'Format',
+        allStatuses: 'All Statuses',
+        allFormats: 'All (Solo/Squad)',
+        noResults: 'No tournaments match your current filters.',
+        resetFilters: 'Reset Filters',
+        backToExplorer: 'Back to Tournaments',
+        registerNow: 'Register Now',
+        registeredBadge: 'Registered',
+        tabOverview: 'Overview & Rules',
+        tabBracket: 'Match Bracket',
+        tabPrizes: 'Prizes',
+        rulesHeading: 'Core Tournament Rules',
+        infoHeading: 'Quick Info',
+        labelDate: 'Date',
+        labelRegion: 'Region',
+        labelServer: 'Server',
+        labelEntry: 'Entry Fee',
+        freeEntry: 'Free',
+        roundQuarter: 'Quarterfinals',
+        roundSemi: 'Semifinals',
+        roundFinal: 'Grand Final',
+        prize1st: '1st Place',
+        prize2nd: '2nd Place',
+        prize3rd: '3rd Place',
+        prizeMVP: 'Tournament MVP',
+        regTitle: 'Tournament Registration',
+        regSubtitle: 'Complete your details to confirm your slot (Prototype)',
+        regGamertag: 'In-Game Name (Gamertag)',
+        regTeam: 'Team Name (Optional for Squads)',
+        regDiscord: 'Discord Handle',
+        regConfirm: 'Confirm Registration',
+        regSuccessTitle: 'You are registered!',
+        regSuccessMsg: 'Your spot has been confirmed in this interactive prototype. Good luck!',
+        regClose: 'Close',
+        profileRank: 'Ranked #14 Regionally',
+        profileTeam: 'Team: Falcon Nova (Captain)',
+        profileBio: 'Competitive tactical shooter player passionate about team coordination and MENA esports tournaments.',
+        statWinRate: 'Win Rate',
+        statTournaments: 'Tournaments',
+        statEarnings: 'Total Earnings',
+        statMvp: 'MVP Awards',
+        achievementsTitle: 'Achievements & Badges',
+        historyTitle: 'Past Tournaments History',
+        placeLabel: 'Rank',
+        toastLang: 'Switched to English (LTR)',
+        toastReg: 'Successfully registered for the tournament!',
+        readmeTitle: 'About Play Square (README)',
+        readmeDesc: 'An interactive Gaming & Esports platform UI/UX prototype built as a portfolio showcase featuring sleek Dark Mode aesthetics and native Arabic (RTL) / English (LTR) support.',
+        readmeFeatures: 'Key Features',
+        readmeDeploy: 'GitHub Pages Deployment',
+        readmeF1: 'Modern Dark Mode aesthetic with subtle cyan, purple, and emerald neon accents.',
+        readmeF2: 'Instant Arabic (RTL) & English (LTR) toggle translating all UI and mock data.',
+        readmeF3: '4 complete views: Home Hub, Filterable Explorer, Tournament Details with Bracket, and Player Profile.',
+        readmeF4: 'Zero-build single-file HTML architecture ready to host anywhere.',
+        readmeStep1: '1. Create a new GitHub repository named play-square.',
+        readmeStep2: '2. Upload this file as index.html to your main branch.',
+        readmeStep3: '3. Go to Settings → Pages, choose Branch: main, and click Save.',
+        readmeStep4: '4. Your live site will be available immediately on your github.io URL!'
+      }
+    };
+
+    /* ------------------------------------------------------------
+       2. MOCK DATA — Games, Tournaments, Brackets, Player Profile
+    ------------------------------------------------------------ */
+    const GAMES = [
+      { id: 'valorant', name: 'Valorant', icon: '🎯', accent: 'from-rose-500/20 to-ps-card border-rose-500/30' },
+      { id: 'lol', name: 'League of Legends', icon: '⚔️', accent: 'from-amber-500/20 to-ps-card border-amber-500/30' },
+      { id: 'fc25', name: 'EA FC 25', icon: '⚽', accent: 'from-emerald-500/20 to-ps-card border-emerald-500/30' },
+      { id: 'pubgm', name: 'PUBG Mobile', icon: '🪂', accent: 'from-yellow-500/20 to-ps-card border-yellow-500/30' },
+      { id: 'rl', name: 'Rocket League', icon: '🚗', accent: 'from-cyan-500/20 to-ps-card border-cyan-500/30' },
+      { id: 'cs2', name: 'CS2', icon: '💥', accent: 'from-purple-500/20 to-ps-card border-purple-500/30' }
+    ];
+
+    const TOURNAMENTS = [
+      {
+        id: 't1',
+        gameId: 'valorant',
+        title: { ar: 'كأس بلاي سكوير — فالورانت الشرق الأوسط', en: 'Play Square Cup — Valorant MENA' },
+        subtitle: { ar: 'بطولة إقليمية كبرى بنظام الإقصاء المباشر', en: 'Major regional single-elimination championship' },
+        status: 'live',
+        format: 'squad',
+        prize: '$15,000',
+        slotsUsed: 28,
+        slotsTotal: 32,
+        date: { ar: '26 ديسمبر 2026 • 8:00 م', en: 'Dec 26, 2026 • 8:00 PM' },
+        region: { ar: 'الشرق الأوسط وشمال أفريقيا', en: 'MENA Region' },
+        server: { ar: 'البحرين / دبي', en: 'Bahrain / Dubai' },
+        gradient: 'from-rose-600/30 via-ps-purple/20 to-ps-card',
+        featured: true,
+        rules: {
+          ar: [
+            'يجب تسجيل جميع أعضاء الفريق (5 أساسيين + 1 احتياط) قبل ساعة من البداية.',
+            'جميع المباريات حتى نصف النهائي بنظام Best of 1 والنهائي Best of 3.',
+            'يُمنع منعاً باتاً استخدام أي برامج خارجية أو استغلال ثغرات الخرائط.',
+            'يُسمح بوقت مستقطع تكتيكي واحد (دقيقتين) لكل فريق في كل خريطة.'
+          ],
+          en: [
+            'All roster members (5 starters + 1 sub) must check in 1 hour prior.',
+            'Matches up to Semifinals are Best of 1; Grand Final is Best of 3.',
+            'Any third-party software or map exploits result in instant disqualification.',
+            'Each team is allowed one 2-minute tactical timeout per map.'
+          ]
+        },
+        prizes: [
+          { placeKey: 'prize1st', amount: '$8,000', color: 'text-amber-400' },
+          { placeKey: 'prize2nd', amount: '$4,000', color: 'text-gray-300' },
+          { placeKey: 'prize3rd', amount: '$2,000', color: 'text-orange-400' },
+          { placeKey: 'prizeMVP', amount: '$1,000', color: 'text-ps-cyan' }
+        ],
+        bracket: {
+          qf: [
+            { t1: 'Falcon Nova', s1: 13, t2: 'Desert Wolves', s2: 8, live: false },
+            { t1: 'Cedar Gaming', s1: 9, t2: 'Tigris Esports', s2: 13, live: false },
+            { t1: 'Riyadh Pulse', s1: 13, t2: 'Atlas Knights', s2: 5, live: false },
+            { t1: 'Nile Phantoms', s1: 11, t2: 'Gulf Strikers', s2: 10, live: true }
+          ],
+          sf: [
+            { t1: 'Falcon Nova', s1: 13, t2: 'Tigris Esports', s2: 9, live: false },
+            { t1: 'Riyadh Pulse', s1: '-', t2: 'TBD', s2: '-', live: false }
+          ],
+          final: [
+            { t1: 'Falcon Nova', s1: '-', t2: 'TBD', s2: '-', live: false }
+          ]
+        }
+      },
+      {
+        id: 't2',
+        gameId: 'fc25',
+        title: { ar: 'دوري النخبة — EA FC 25', en: 'Elite League — EA FC 25' },
+        subtitle: { ar: 'تحدي فردي أسبوعي بأعلى جوائز نقدية', en: 'Weekly 1v1 showdown with top cash prizes' },
+        status: 'open',
+        format: 'solo',
+        prize: '$5,000',
+        slotsUsed: 46,
+        slotsTotal: 64,
+        date: { ar: '29 ديسمبر 2026 • 7:00 م', en: 'Dec 29, 2026 • 7:00 PM' },
+        region: { ar: 'العالم العربي', en: 'Arab World' },
+        server: { ar: 'كروس بلاي (PS5 / PC / Xbox)', en: 'Cross-play (PS5 / PC / Xbox)' },
+        gradient: 'from-emerald-600/30 via-ps-cyan/15 to-ps-card',
+        featured: false,
+        rules: {
+          ar: [
+            'مدة الشوط 6 دقائق بنظام الأندية أو Ultimate Team المتوازن.',
+            'في حال التعادل يتم اللجوء للأشواط الإضافية ثم ركلات الترجيح.',
+            'رفع لقطة شاشة للنتيجة إلزامي بعد نهاية كل مباراة.'
+          ],
+          en: [
+            '6-minute halves using balanced Clubs or Ultimate Team rosters.',
+            'Tied matches proceed to Extra Time followed by Penalty Shootouts.',
+            'Submitting a match result screenshot is mandatory after every game.'
+          ]
+        },
+        prizes: [
+          { placeKey: 'prize1st', amount: '$2,500', color: 'text-amber-400' },
+          { placeKey: 'prize2nd', amount: '$1,500', color: 'text-gray-300' },
+          { placeKey: 'prize3rd', amount: '$700', color: 'text-orange-400' },
+          { placeKey: 'prizeMVP', amount: '$300', color: 'text-ps-cyan' }
+        ],
+        bracket: {
+          qf: [
+            { t1: 'Tariq_FC', s1: '-', t2: 'Kareem99', s2: '-', live: false },
+            { t1: 'OmarX', s1: '-', t2: 'SamiGoal', s2: '-', live: false }
+          ],
+          sf: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }],
+          final: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }]
+        }
+      },
+      {
+        id: 't3',
+        gameId: 'pubgm',
+        title: { ar: 'تحدي البقاء — ببجي موبايل', en: 'Survival Series — PUBG Mobile' },
+        subtitle: { ar: '4 جولات حاسمة في إرانغل وميرامار', en: '4 decisive rounds across Erangel & Miramar' },
+        status: 'open',
+        format: 'squad',
+        prize: '$8,500',
+        slotsUsed: 18,
+        slotsTotal: 25,
+        date: { ar: '2 يناير 2027 • 9:00 م', en: 'Jan 2, 2027 • 9:00 PM' },
+        region: { ar: 'الشرق الأوسط', en: 'Middle East' },
+        server: { ar: 'Middle East', en: 'Middle East' },
+        gradient: 'from-amber-600/30 via-orange-600/15 to-ps-card',
+        featured: false,
+        rules: {
+          ar: [
+            'يُسمح باللعب على الهواتف الذكية فقط (يُمنع المحاكي والآيباد في النهائي).',
+            'نظام النقاط المعتمد: نقطة لكل قتلة + 10 نقاط للمركز الأول.',
+            'يجب تسجيل الدخول إلى الغرفة قبل 15 دقيقة من الانطلاق.'
+          ],
+          en: [
+            'Smartphones only (emulators are strictly banned).',
+            'Scoring system: 1 point per elimination + 10 points for 1st place.',
+            'Teams must enter the custom room 15 minutes before match start.'
+          ]
+        },
+        prizes: [
+          { placeKey: 'prize1st', amount: '$4,500', color: 'text-amber-400' },
+          { placeKey: 'prize2nd', amount: '$2,500', color: 'text-gray-300' },
+          { placeKey: 'prize3rd', amount: '$1,000', color: 'text-orange-400' },
+          { placeKey: 'prizeMVP', amount: '$500', color: 'text-ps-cyan' }
+        ],
+        bracket: {
+          qf: [
+            { t1: 'Storm Squad', s1: '-', t2: 'Desert Kings', s2: '-', live: false },
+            { t1: 'Night Owls', s1: '-', t2: 'Alpha Four', s2: '-', live: false }
+          ],
+          sf: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }],
+          final: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }]
+        }
+      },
+      {
+        id: 't4',
+        gameId: 'rl',
+        title: { ar: 'أرينا الصواريخ — روكيت ليغ 3v3', en: 'Rocket Arena — 3v3 Championship' },
+        subtitle: { ar: 'منافسات سريعة ومهارات جوية استثنائية', en: 'Fast-paced aerial action with double elimination' },
+        status: 'live',
+        format: 'squad',
+        prize: '$4,000',
+        slotsUsed: 16,
+        slotsTotal: 16,
+        date: { ar: '26 ديسمبر 2026 • 6:30 م', en: 'Dec 26, 2026 • 6:30 PM' },
+        region: { ar: 'الشرق الأوسط', en: 'MENA' },
+        server: { ar: 'ME / EU', en: 'ME / EU' },
+        gradient: 'from-cyan-600/30 via-blue-600/15 to-ps-card',
+        featured: false,
+        rules: {
+          ar: [
+            'جميع المباريات بنظام Best of 5، والنهائي Best of 7.',
+            'استخدام السيرفر الأوروبي مسموح فقط باتفاق الفريقين.'
+          ],
+          en: [
+            'All matches are Best of 5; Grand Final is Best of 7.',
+            'EU servers are allowed only with mutual consent from both teams.'
+          ]
+        },
+        prizes: [
+          { placeKey: 'prize1st', amount: '$2,200', color: 'text-amber-400' },
+          { placeKey: 'prize2nd', amount: '$1,000', color: 'text-gray-300' },
+          { placeKey: 'prize3rd', amount: '$500', color: 'text-orange-400' },
+          { placeKey: 'prizeMVP', amount: '$300', color: 'text-ps-cyan' }
+        ],
+        bracket: {
+          qf: [
+            { t1: 'Boost Gods', s1: 3, t2: 'Supersonic', s2: 1, live: false },
+            { t1: 'Sky Flip', s1: 2, t2: 'Apex Drivers', s2: 2, live: true }
+          ],
+          sf: [{ t1: 'Boost Gods', s1: '-', t2: 'TBD', s2: '-', live: false }],
+          final: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }]
+        }
+      },
+      {
+        id: 't5',
+        gameId: 'lol',
+        title: { ar: 'قمة الأساطير — League of Legends', en: 'Summoners Peak — LoL MENA' },
+        subtitle: { ar: 'بطولة الخريف الكبرى لفرق الشرق الأوسط', en: 'Premier seasonal championship for MENA squads' },
+        status: 'open',
+        format: 'squad',
+        prize: '$12,000',
+        slotsUsed: 11,
+        slotsTotal: 16,
+        date: { ar: '5 يناير 2027 • 8:00 م', en: 'Jan 5, 2027 • 8:00 PM' },
+        region: { ar: 'الشرق الأوسط وأوروبا', en: 'MENA / EUW' },
+        server: { ar: 'ME1', en: 'ME1' },
+        gradient: 'from-purple-600/30 via-indigo-600/20 to-ps-card',
+        featured: false,
+        rules: {
+          ar: [
+            'نمط الاختيار: Tournament Draft مع 5 حظر لكل فريق.',
+            'يلتزم القائد بتمثيل الفريق والتواصل مع الحكم في ديسكورد.'
+          ],
+          en: [
+            'Match format: Tournament Draft with 5 bans per team.',
+            'Team captains must communicate with admins on Discord.'
+          ]
+        },
+        prizes: [
+          { placeKey: 'prize1st', amount: '$6,500', color: 'text-amber-400' },
+          { placeKey: 'prize2nd', amount: '$3,500', color: 'text-gray-300' },
+          { placeKey: 'prize3rd', amount: '$1,500', color: 'text-orange-400' },
+          { placeKey: 'prizeMVP', amount: '$500', color: 'text-ps-cyan' }
+        ],
+        bracket: {
+          qf: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }],
+          sf: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }],
+          final: [{ t1: 'TBD', s1: '-', t2: 'TBD', s2: '-', live: false }]
+        }
+      },
+      {
+        id: 't6',
+        gameId: 'cs2',
+        title: { ar: 'ماسترز CS2 — الشتاء', en: 'CS2 Winter Masters' },
+        subtitle: { ar: 'بطولة منتهية بمشاركة أقوى الفرق العربية', en: 'Completed event featuring top regional rosters' },
+        status: 'finished',
+        format: 'squad',
+        prize: '$10,000',
+        slotsUsed: 16,
+        slotsTotal: 16,
+        date: { ar: '12 ديسمبر 2026', en: 'Dec 12, 2026' },
+        region: { ar: 'الشرق الأوسط', en: 'MENA' },
+        server: { ar: 'Dubai / EU', en: 'Dubai / EU' },
+        gradient: 'from-slate-600/30 via-ps-purple/15 to-ps-card',
+        featured: false,
+        rules: {
+          ar: ['انتهت هذه البطولة بنجاح بفوز فريق Falcon Nova بالمركز الأول.'],
+          en: ['This tournament concluded with Falcon Nova claiming 1st place.']
+        },
+        prizes: [
+          { placeKey: 'prize1st', amount: '$5,500', color: 'text-amber-400' },
+          { placeKey: 'prize2nd', amount: '$2,500', color: 'text-gray-300' },
+          { placeKey: 'prize3rd', amount: '$1,500', color: 'text-orange-400' },
+          { placeKey: 'prizeMVP', amount: '$500', color: 'text-ps-cyan' }
+        ],
+        bracket: {
+          qf: [{ t1: 'Falcon Nova', s1: 2, t2: 'Mirage Five', s2: 0, live: false }],
+          sf: [{ t1: 'Falcon Nova', s1: 2, t2: 'Sand Storm', s2: 1, live: false }],
+          final: [{ t1: 'Falcon Nova', s1: 2, t2: 'Tigris Esports', s2: 1, live: false }]
+        }
+      }
+    ];
+
+    const PLAYER_ACHIEVEMENTS = [
+      { icon: '🏆', title: { ar: 'بطل الشتاء CS2', en: 'CS2 Winter Champion' }, desc: { ar: 'المركز الأول لعام 2026', en: '1st Place Finish 2026' }, color: 'border-amber-500/40 bg-amber-500/10' },
+      { icon: '⚡', title: { ar: 'سلسلة انتصارات', en: 'Win Streak Master' }, desc: { ar: '8 انتصارات متتالية', en: '8 Consecutive Wins' }, color: 'border-ps-cyan/40 bg-ps-cyan/10' },
+      { icon: '🎯', title: { ar: 'قنّاص النخبة', en: 'Clutch Specialist' }, desc: { ar: '5 جوائز MVP رسمية', en: '5 Official MVP Awards' }, color: 'border-ps-purple/40 bg-ps-purple/10' },
+      { icon: '👑', title: { ar: 'قائد موثوق', en: 'Verified Captain' }, desc: { ar: 'أدار 14 بطولة فريق', en: 'Led 14 Squad Events' }, color: 'border-ps-emerald/40 bg-ps-emerald/10' }
+    ];
+
+    const PLAYER_HISTORY = [
+      { name: { ar: 'ماسترز CS2 — الشتاء', en: 'CS2 Winter Masters' }, game: 'CS2', rank: '#1', prize: '$5,500', date: 'Dec 2026' },
+      { name: { ar: 'كأس فالورانت الإقليمي', en: 'Valorant Regional Cup' }, game: 'Valorant', rank: '#2', prize: '$2,100', date: 'Nov 2026' },
+      { name: { ar: 'دوري روكيت ليغ المفتوح', en: 'Rocket League Open' }, game: 'Rocket League', rank: '#4', prize: '$450', date: 'Oct 2026' },
+      { name: { ar: 'تحدي EA FC 25 السريع', en: 'EA FC 25 Flash Cup' }, game: 'EA FC 25', rank: '#1', prize: '$1,200', date: 'Sep 2026' }
+    ];
+
+    /* ------------------------------------------------------------
+       3. APP STATE
+    ------------------------------------------------------------ */
+    const state = {
+      lang: 'ar',
+      view: 'home', // 'home' | 'explorer' | 'details' | 'profile'
+      selectedTournamentId: 't1',
+      detailsTab: 'overview', // 'overview' | 'bracket' | 'prizes'
+      quickGameFilter: 'all',
+      filters: {
+        search: '',
+        game: 'all',
+        status: 'all',
+        format: 'all'
+      },
+      registeredIds: new Set(['t4']) // Mock pre-registered tournament
+    };
+
+    /* ------------------------------------------------------------
+       4. HELPERS
+    ------------------------------------------------------------ */
+    const t = (key) => I18N[state.lang][key] || key;
+    const getGame = (id) => GAMES.find(g => g.id === id) || { name: id, icon: '🎮' };
+
+    function getStatusBadge(status) {
+      if (status === 'live') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-ps-rose/15 text-ps-rose border border-ps-rose/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-ps-rose live-dot"></span>${t('statusLive')}
+        </span>`;
+      }
+      if (status === 'open') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-ps-emerald/15 text-ps-emerald border border-ps-emerald/30">
+          ${t('statusOpen')}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-gray-700/40 text-gray-300 border border-gray-600/40">
+        ${t('statusFinished')}
+      </span>`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3000);
+    }
+
+    /* ------------------------------------------------------------
+       5. NAVIGATION & LANGUAGE SWITCHER
+    ------------------------------------------------------------ */
+    function toggleLanguage() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      const html = document.documentElement;
+      html.lang = state.lang;
+      html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langToggleLabel').textContent = state.lang === 'ar' ? 'EN' : 'عربي';
+      updateStaticTranslations();
+      render();
+      showToast(t('toastLang'));
+    }
+
+    function updateStaticTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      const navMap = { home: t('navHome'), explorer: t('navExplorer'), profile: t('navProfile') };
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        btn.textContent = navMap[target];
+        const isActive = state.view === target || (state.view === 'details' && target === 'explorer');
+        if (isActive) {
+          btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-ps-card text-ps-cyan border border-ps-cyan/40 transition-all';
+        } else {
+          btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-gray-400 hover:text-white border border-transparent transition-all';
+        }
+      });
+    }
+
+    function navigate(view, tournamentId = null) {
+      state.view = view;
+      if (tournamentId) {
+        state.selectedTournamentId = tournamentId;
+        state.detailsTab = 'overview';
+      }
+      updateStaticTranslations();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    /* ------------------------------------------------------------
+       6. REUSABLE COMPONENT: TOURNAMENT CARD
+    ------------------------------------------------------------ */
+    function renderTournamentCard(tour) {
+      const game = getGame(tour.gameId);
+      const remaining = Math.max(0, tour.slotsTotal - tour.slotsUsed);
+      const pct = Math.min(100, Math.round((tour.slotsUsed / tour.slotsTotal) * 100));
+      const isRegistered = state.registeredIds.has(tour.id);
+
+      return `
+        <article onclick="navigate('details', '${tour.id}')" class="group cursor-pointer rounded-3xl bg-ps-card hover:bg-ps-cardHover border border-ps-border hover:border-ps-cyan/50 transition-all duration-300 overflow-hidden flex flex-col hover:-translate-y-1">
+          <!-- Card Header Banner -->
+          <div class="relative h-28 bg-gradient-to-br ${tour.gradient} p-4 flex flex-col justify-between border-b border-ps-border/60">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/45 backdrop-blur-sm text-xs font-bold text-white border border-white/10">
+                <span>${game.icon}</span> ${game.name}
+              </span>
+              ${getStatusBadge(tour.status)}
+            </div>
+            <div class="flex items-center justify-between text-xs text-gray-200/90 font-semibold">
+              <span>${tour.format === 'solo' ? '👤 ' + t('formatSolo') : '👥 ' + t('formatSquad')}</span>
+              ${isRegistered ? `<span class="text-ps-emerald font-bold">✓ ${t('registeredBadge')}</span>` : ''}
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-ps-cyan transition-colors line-clamp-1">${tour.title[state.lang]}</h3>
+              <p class="text-xs text-gray-400 mt-1 line-clamp-1">${tour.date[state.lang]}</p>
+            </div>
+
+            <!-- Slots Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-gray-400">${tour.slotsUsed} ${t('of')} ${tour.slotsTotal}</span>
+                <span class="${remaining === 0 ? 'text-ps-rose' : 'text-ps-emerald'}">
+                  ${remaining === 0 ? t('slotsFull') : `${remaining} ${t('slotsLeft')}`}
+                </span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-ps-surface overflow-hidden border border-ps-border">
+                <div class="h-full rounded-full transition-all duration-500 ${remaining === 0 ? 'bg-ps-rose' : 'bg-gradient-to-r from-ps-cyan to-ps-emerald'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Prize Footer -->
+            <div class="pt-3 border-t border-ps-border/80 flex items-center justify-between">
+              <div>
+                <span class="block text-[11px] text-gray-400">${t('prizePool')}</span>
+                <span class="text-lg font-black text-ps-cyan">${tour.prize}</span>
+              </div>
+              <span class="px-3.5 py-2 rounded-xl bg-ps-surface group-hover:bg-ps-cyan group-hover:text-ps-bg text-xs font-bold text-gray-200 transition-colors">
+                ${t('heroDetails')}
+              </span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ------------------------------------------------------------
+       7. VIEWS
+    ------------------------------------------------------------ */
+    function renderHomeView() {
+      const featured = TOURNAMENTS.find(item => item.featured) || TOURNAMENTS[0];
+      const filteredList = state.quickGameFilter === 'all'
+        ? TOURNAMENTS
+        : TOURNAMENTS.filter(item => item.gameId === state.quickGameFilter);
+
+      const activeTours = filteredList.filter(item => item.status === 'live');
+      const upcomingTours = filteredList.filter(item => item.status === 'open');
+
+      return `
+        <div class="space-y-12 fade-in">
+          <!-- HERO SECTION -->
+          <section class="relative rounded-3xl overflow-hidden border border-ps-border bg-gradient-to-br from-[#141726] via-[#0F111A] to-[#090A0F] p-6 sm:p-10 lg:p-12">
+            <!-- Decorative Glows -->
+            <div class="absolute -top-24 -end-24 w-72 h-72 rounded-full bg-ps-purple/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -start-24 w-72 h-72 rounded-full bg-ps-cyan/15 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ps-rose/15 border border-ps-rose/30 text-ps-rose text-xs font-bold">
+                  <span class="w-2 h-2 rounded-full bg-ps-rose live-dot"></span>
+                  ${t('heroBadge')}
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+                  ${featured.title[state.lang]}
+                </h1>
+
+                <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
+                  ${featured.subtitle[state.lang]} — ${featured.region[state.lang]}
+                </p>
+
+                <!-- CTAs -->
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button onclick="openRegisterModal('${featured.id}')" class="px-6 py-3.5 rounded-2xl bg-ps-cyan hover:bg-cyan-300 text-ps-bg font-extrabold text-sm glow-cyan transition-all hover:scale-[1.02]">
+                    ⚡ ${t('heroCta')}
+                  </button>
+                  <button onclick="navigate('details', '${featured.id}')" class="px-6 py-3.5 rounded-2xl bg-ps-card hover:bg-ps-cardHover text-white font-bold text-sm border border-ps-border hover:border-ps-purple/50 transition-all">
+                    ${t('heroDetails')}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Hero Right: Prize Pool & Live Countdown -->
+              <div class="lg:col-span-5">
+                <div class="rounded-3xl bg-ps-surface/90 backdrop-blur-md border border-ps-border p-6 space-y-6">
+                  <div class="flex items-center justify-between border-b border-ps-border pb-4">
+                    <div>
+                      <span class="text-xs text-gray-400 block">${t('prizePool')}</span>
+                      <span class="text-3xl sm:text-4xl font-black text-gradient">${featured.prize}</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-ps-purple/15 border border-ps-purple/30 flex items-center justify-center text-2xl">
+                      🏆
+                    </div>
+                  </div>
+
+                  <div>
+                    <span class="text-xs font-semibold text-gray-400 block mb-3">${t('startsIn')}</span>
+                    <div id="countdownGrid" class="grid grid-cols-4 gap-2 text-center">
+                      <div class="rounded-2xl bg-ps-card border border-ps-border py-3">
+                        <span id="cdDays" class="block text-xl sm:text-2xl font-black text-white">02</span>
+                        <span class="text-[11px] text-gray-400">${t('days')}</span>
+                      </div>
+                      <div class="rounded-2xl bg-ps-card border border-ps-border py-3">
+                        <span id="cdHours" class="block text-xl sm:text-2xl font-black text-ps-cyan">14</span>
+                        <span class="text-[11px] text-gray-400">${t('hours')}</span>
+                      </div>
+                      <div class="rounded-2xl bg-ps-card border border-ps-border py-3">
+                        <span id="cdMins" class="block text-xl sm:text-2xl font-black text-white">38</span>
+                        <span class="text-[11px] text-gray-400">${t('mins')}</span>
+                      </div>
+                      <div class="rounded-2xl bg-ps-card border border-ps-border py-3">
+                        <span id="cdSecs" class="block text-xl sm:text-2xl font-black text-ps-emerald">45</span>
+                        <span class="text-[11px] text-gray-400">${t('secs')}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- QUICK GAME CATEGORY PILLS -->
+          <section class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">${t('categoriesTitle')}</h2>
+            </div>
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2">
+              <button onclick="setQuickGame('all')" class="shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold border transition-all ${state.quickGameFilter === 'all' ? 'bg-ps-cyan text-ps-bg border-ps-cyan glow-cyan' : 'bg-ps-card text-gray-300 border-ps-border hover:border-ps-cyan/40'}">
+                🎮 ${t('allGames')}
+              </button>
+              ${GAMES.map(g => `
+                <button onclick="setQuickGame('${g.id}')" class="shrink-0 px-4 py-2.5 rounded-2xl text-sm font-bold border transition-all flex items-center gap-2 ${state.quickGameFilter === g.id ? 'bg-gradient-to-r from-ps-purple to-ps-cyan text-white border-transparent glow-purple' : 'bg-ps-card text-gray-300 border-ps-border hover:border-ps-cyan/40'}">
+                  <span>${g.icon}</span> ${g.name}
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- ACTIVE TOURNAMENTS -->
+          <section class="space-y-5">
+            <div class="flex items-end justify-between gap-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-ps-rose live-dot"></span>
+                  ${t('activeTitle')}
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-400 mt-1">${t('activeSub')}</p>
+              </div>
+              <button onclick="navigate('explorer')" class="text-xs sm:text-sm font-bold text-ps-cyan hover:underline shrink-0">${t('viewAll')}</button>
+            </div>
+            ${activeTours.length ? `
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${activeTours.map(renderTournamentCard).join('')}
+              </div>
+            ` : `<div class="p-8 rounded-3xl bg-ps-card border border-ps-border text-center text-gray-400 text-sm">${t('noResults')}</div>`}
+          </section>
+
+          <!-- UPCOMING TOURNAMENTS -->
+          <section class="space-y-5">
+            <div class="flex items-end justify-between gap-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-ps-emerald"></span>
+                  ${t('upcomingTitle')}
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-400 mt-1">${t('upcomingSub')}</p>
+              </div>
+              <button onclick="navigate('explorer')" class="text-xs sm:text-sm font-bold text-ps-cyan hover:underline shrink-0">${t('viewAll')}</button>
+            </div>
+            ${upcomingTours.length ? `
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${upcomingTours.map(renderTournamentCard).join('')}
+              </div>
+            ` : `<div class="p-8 rounded-3xl bg-ps-card border border-ps-border text-center text-gray-400 text-sm">${t('noResults')}</div>`}
+          </section>
+        </div>
+      `;
+    }
+
+    function setQuickGame(id) {
+      state.quickGameFilter = id;
+      render();
+    }
+
+    function renderExplorerView() {
+      const f = state.filters;
+      const filtered = TOURNAMENTS.filter(item => {
+        const matchGame = f.game === 'all' || item.gameId === f.game;
+        const matchStatus = f.status === 'all' || item.status === f.status;
+        const matchFormat = f.format === 'all' || item.format === f.format;
+        const q = f.search.trim().toLowerCase();
+        const matchSearch = !q ||
+          item.title.ar.toLowerCase().includes(q) ||
+          item.title.en.toLowerCase().includes(q) ||
+          getGame(item.gameId).name.toLowerCase().includes(q);
+        return matchGame && matchStatus && matchFormat && matchSearch;
+      });
+
+      return `
+        <div class="space-y-8 fade-in">
+          <!-- Page Header -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-black text-white">${t('explorerTitle')}</h1>
+              <p class="text-sm text-gray-400 mt-1">${t('explorerSub')}</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-ps-card border border-ps-border text-xs font-bold text-ps-cyan w-fit">
+              ${filtered.length} ${state.lang === 'ar' ? 'بطولة' : 'Tournaments'}
+            </span>
+          </div>
+
+          <!-- Interactive Filter Bar -->
+          <div class="rounded-3xl bg-ps-card border border-ps-border p-4 sm:p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Search Input -->
+            <div class="relative">
+              <input
+                type="text"
+                value="${f.search}"
+                oninput="updateFilter('search', this.value)"
+                placeholder="${t('searchPlaceholder')}"
+                class="w-full px-4 py-2.5 rounded-xl bg-ps-surface border border-ps-border focus:border-ps-cyan focus:outline-none text-sm text-white placeholder-gray-500"
+              />
+            </div>
+
+            <!-- Game Select -->
+            <select onchange="updateFilter('game', this.value)" class="w-full px-4 py-2.5 rounded-xl bg-ps-surface border border-ps-border focus:border-ps-cyan focus:outline-none text-sm text-white">
+              <option value="all" ${f.game === 'all' ? 'selected' : ''}>${t('filterGame')}: ${t('allGames')}</option>
+              ${GAMES.map(g => `<option value="${g.id}" ${f.game === g.id ? 'selected' : ''}>${g.icon} ${g.name}</option>`).join('')}
+            </select>
+
+            <!-- Status Select -->
+            <select onchange="updateFilter('status', this.value)" class="w-full px-4 py-2.5 rounded-xl bg-ps-surface border border-ps-border focus:border-ps-cyan focus:outline-none text-sm text-white">
+              <option value="all" ${f.status === 'all' ? 'selected' : ''}>${t('allStatuses')}</option>
+              <option value="open" ${f.status === 'open' ? 'selected' : ''}>${t('statusOpen')}</option>
+              <option value="live" ${f.status === 'live' ? 'selected' : ''}>${t('statusLive')}</option>
+              <option value="finished" ${f.status === 'finished' ? 'selected' : ''}>${t('statusFinished')}</option>
+            </select>
+
+            <!-- Format Select -->
+            <select onchange="updateFilter('format', this.value)" class="w-full px-4 py-2.5 rounded-xl bg-ps-surface border border-ps-border focus:border-ps-cyan focus:outline-none text-sm text-white">
+              <option value="all" ${f.format === 'all' ? 'selected' : ''}>${t('allFormats')}</option>
+              <option value="solo" ${f.format === 'solo' ? 'selected' : ''}>${t('formatSolo')}</option>
+              <option value="squad" ${f.format === 'squad' ? 'selected' : ''}>${t('formatSquad')}</option>
+            </select>
+          </div>
+
+          <!-- Grid Results -->
+          ${filtered.length ? `
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${filtered.map(renderTournamentCard).join('')}
+            </div>
+          ` : `
+            <div class="rounded-3xl bg-ps-card border border-ps-border p-12 text-center space-y-4">
+              <div class="text-4xl">🔍</div>
+              <p class="text-gray-300 font-semibold">${t('noResults')}</p>
+              <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-ps-cyan text-ps-bg font-bold text-sm hover:bg-cyan-300 transition-colors">
+                ${t('resetFilters')}
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updateFilter(key, val) {
+      state.filters[key] = val;
+      render();
+    }
+
+    function resetFilters() {
+      state.filters = { search: '', game: 'all', status: 'all', format: 'all' };
+      render();
+    }
+
+    function renderDetailsView() {
+      const tour = TOURNAMENTS.find(item => item.id === state.selectedTournamentId) || TOURNAMENTS[0];
+      const game = getGame(tour.gameId);
+      const isRegistered = state.registeredIds.has(tour.id);
+      const tab = state.detailsTab;
+
+      const renderMatch = (m) => `
+        <div class="rounded-2xl bg-ps-surface border ${m.live ? 'border-ps-rose/50' : 'border-ps-border'} p-3.5 space-y-2">
+          ${m.live ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-ps-rose"><span class="w-1.5 h-1.5 rounded-full bg-ps-rose live-dot"></span>LIVE</span>` : ''}
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-bold text-white">${m.t1}</span>
+            <span class="px-2 py-0.5 rounded bg-ps-card text-ps-cyan font-black text-xs">${m.s1}</span>
+          </div>
+          <div class="h-px bg-ps-border"></div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-bold text-gray-300">${m.t2}</span>
+            <span class="px-2 py-0.5 rounded bg-ps-card text-gray-300 font-black text-xs">${m.s2}</span>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Back Button -->
+          <button onclick="navigate('explorer')" class="inline-flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-ps-cyan transition-colors">
+            <span>${state.lang === 'ar' ? '→' : '←'}</span> ${t('backToExplorer')}
+          </button>
+
+          <!-- Tournament Hero Banner -->
+          <div class="rounded-3xl overflow-hidden border border-ps-border bg-gradient-to-br ${tour.gradient} p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-black/45 text-xs font-bold text-white border border-white/10">${game.icon} ${game.name}</span>
+                ${getStatusBadge(tour.status)}
+                <span class="px-3 py-1 rounded-lg bg-black/45 text-xs font-bold text-gray-200 border border-white/10">
+                  ${tour.format === 'solo' ? t('formatSolo') : t('formatSquad')}
+                </span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-black text-white">${tour.title[state.lang]}</h1>
+              <p class="text-sm text-gray-200/90 max-w-2xl">${tour.subtitle[state.lang]}</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-4 shrink-0">
+              <div class="text-start lg:text-end">
+                <span class="text-xs text-gray-300 block">${t('prizePool')}</span>
+                <span class="text-3xl font-black text-ps-cyan">${tour.prize}</span>
+              </div>
+              ${isRegistered ? `
+                <button disabled class="px-6 py-3.5 rounded-2xl bg-ps-emerald/20 border border-ps-emerald/50 text-ps-emerald font-extrabold text-sm cursor-default">
+                  ✓ ${t('registeredBadge')}
+                </button>
+              ` : tour.status === 'finished' ? `
+                <button disabled class="px-6 py-3.5 rounded-2xl bg-gray-700/40 border border-gray-600/40 text-gray-400 font-bold text-sm cursor-not-allowed">
+                  ${t('statusFinished')}
+                </button>
+              ` : `
+                <button onclick="openRegisterModal('${tour.id}')" class="px-7 py-3.5 rounded-2xl bg-ps-cyan hover:bg-cyan-300 text-ps-bg font-extrabold text-sm glow-cyan transition-all hover:scale-[1.02]">
+                  ${t('registerNow')}
+                </button>
+              `}
+            </div>
+          </div>
+
+          <!-- Tabs Bar -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-ps-border pb-3">
+            ${['overview', 'bracket', 'prizes'].map(k => {
+              const labelMap = { overview: t('tabOverview'), bracket: t('tabBracket'), prizes: t('tabPrizes') };
+              const active = tab === k;
+              return `<button onclick="setDetailsTab('${k}')" class="shrink-0 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${active ? 'bg-ps-card text-ps-cyan border border-ps-cyan/40' : 'text-gray-400 hover:text-white'}">${labelMap[k]}</button>`;
+            }).join('')}
+          </div>
+
+          <!-- Tab Content -->
+          ${tab === 'overview' ? `
+            <div class="grid lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 rounded-3xl bg-ps-card border border-ps-border p-6 space-y-4">
+                <h2 class="text-lg font-extrabold text-white">${t('rulesHeading')}</h2>
+                <ul class="space-y-3">
+                  ${tour.rules[state.lang].map(r => `
+                    <li class="flex items-start gap-3 text-sm text-gray-300 leading-relaxed">
+                      <span class="w-5 h-5 rounded-full bg-ps-purple/20 text-ps-purple flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                      <span>${r}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+              <div class="rounded-3xl bg-ps-card border border-ps-border p-6 space-y-4">
+                <h2 class="text-lg font-extrabold text-white">${t('infoHeading')}</h2>
+                <div class="space-y-3 text-sm">
+                  <div class="flex justify-between py-2 border-b border-ps-border"><span class="text-gray-400">${t('labelDate')}</span><span class="font-bold text-white">${tour.date[state.lang]}</span></div>
+                  <div class="flex justify-between py-2 border-b border-ps-border"><span class="text-gray-400">${t('labelRegion')}</span><span class="font-bold text-white">${tour.region[state.lang]}</span></div>
+                  <div class="flex justify-between py-2 border-b border-ps-border"><span class="text-gray-400">${t('labelServer')}</span><span class="font-bold text-white">${tour.server[state.lang]}</span></div>
+                  <div class="flex justify-between py-2"><span class="text-gray-400">${t('labelEntry')}</span><span class="font-bold text-ps-emerald">${t('freeEntry')}</span></div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${tab === 'bracket' ? `
+            <div class="rounded-3xl bg-ps-card border border-ps-border p-6 overflow-x-auto">
+              <div class="min-w-[680px] grid grid-cols-3 gap-6">
+                <div class="space-y-4">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">${t('roundQuarter')}</h3>
+                  ${tour.bracket.qf.map(renderMatch).join('')}
+                </div>
+                <div class="space-y-4 flex flex-col justify-center">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-ps-purple">${t('roundSemi')}</h3>
+                  ${tour.bracket.sf.map(renderMatch).join('')}
+                </div>
+                <div class="space-y-4 flex flex-col justify-center">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-ps-cyan">${t('roundFinal')}</h3>
+                  ${tour.bracket.final.map(renderMatch).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${tab === 'prizes' ? `
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${tour.prizes.map(p => `
+                <div class="rounded-3xl bg-ps-card border border-ps-border p-6 text-center space-y-2 hover:border-ps-cyan/40 transition-colors">
+                  <span class="text-xs font-bold text-gray-400 block">${t(p.placeKey)}</span>
+                  <span class="text-3xl font-black ${p.color} block">${p.amount}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function setDetailsTab(tab) {
+      state.detailsTab = tab;
+      render();
+    }
+
+    function renderProfileView() {
+      return `
+        <div class="space-y-8 fade-in">
+          <!-- Profile Header Card -->
+          <section class="rounded-3xl bg-gradient-to-br from-ps-card via-ps-surface to-ps-card border border-ps-border p-6 sm:p-8 flex flex-col md:flex-row items-center md:items-start gap-6">
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-ps-purple via-ps-cyan to-ps-emerald p-[3px] glow-purple shrink-0">
+              <div class="w-full h-full rounded-[21px] bg-ps-bg flex items-center justify-center text-3xl font-black text-white">
+                Z9
+              </div>
+            </div>
+
+            <div class="flex-1 text-center md:text-start space-y-2.5">
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                <h1 class="text-2xl sm:text-3xl font-black text-white">Zaid_99</h1>
+                <span class="px-3 py-1 rounded-full bg-ps-cyan/15 border border-ps-cyan/40 text-ps-cyan text-xs font-bold">${t('profileRank')}</span>
+                <span class="px-3 py-1 rounded-full bg-ps-purple/15 border border-ps-purple/40 text-purple-300 text-xs font-bold">${t('profileTeam')}</span>
+              </div>
+              <p class="text-sm text-gray-400 max-w-2xl leading-relaxed">${t('profileBio')}</p>
+            </div>
+          </section>
+
+          <!-- Key Stats Grid -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-3xl bg-ps-card border border-ps-border p-5 space-y-1">
+              <span class="text-xs text-gray-400">${t('statWinRate')}</span>
+              <span class="block text-3xl font-black text-ps-emerald">74%</span>
+            </div>
+            <div class="rounded-3xl bg-ps-card border border-ps-border p-5 space-y-1">
+              <span class="text-xs text-gray-400">${t('statTournaments')}</span>
+              <span class="block text-3xl font-black text-white">28</span>
+            </div>
+            <div class="rounded-3xl bg-ps-card border border-ps-border p-5 space-y-1">
+              <span class="text-xs text-gray-400">${t('statEarnings')}</span>
+              <span class="block text-3xl font-black text-ps-cyan">$9,250</span>
+            </div>
+            <div class="rounded-3xl bg-ps-card border border-ps-border p-5 space-y-1">
+              <span class="text-xs text-gray-400">${t('statMvp')}</span>
+              <span class="block text-3xl font-black text-ps-purple">5</span>
+            </div>
+          </section>
+
+          <!-- Achievements -->
+          <section class="space-y-4">
+            <h2 class="text-xl font-extrabold text-white">${t('achievementsTitle')}</h2>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${PLAYER_ACHIEVEMENTS.map(a => `
+                <div class="rounded-3xl border ${a.color} p-5 flex items-center gap-4">
+                  <div class="text-3xl">${a.icon}</div>
+                  <div>
+                    <h3 class="font-bold text-white text-sm">${a.title[state.lang]}</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">${a.desc[state.lang]}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Past Tournaments History -->
+          <section class="space-y-4">
+            <h2 class="text-xl font-extrabold text-white">${t('historyTitle')}</h2>
+            <div class="rounded-3xl bg-ps-card border border-ps-border divide-y divide-ps-border overflow-hidden">
+              ${PLAYER_HISTORY.map(h => `
+                <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-ps-cardHover transition-colors">
+                  <div>
+                    <h3 class="font-bold text-white text-sm sm:text-base">${h.name[state.lang]}</h3>
+                    <span class="text-xs text-gray-400">${h.game} • ${h.date}</span>
+                  </div>
+                  <div class="flex items-center gap-4">
+                    <span class="px-3 py-1 rounded-full bg-ps-surface border border-ps-border text-xs font-extrabold ${h.rank === '#1' ? 'text-amber-400' : 'text-gray-300'}">
+                      ${t('placeLabel')} ${h.rank}
+                    </span>
+                    <span class="font-black text-ps-cyan text-sm">${h.prize}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* ------------------------------------------------------------
+       8. MODALS (REGISTRATION & README)
+    ------------------------------------------------------------ */
+    function openRegisterModal(tournamentId) {
+      const tour = TOURNAMENTS.find(item => item.id === tournamentId);
+      if (!tour) return;
+      const modal = document.getElementById('registerModal');
+      const body = document.getElementById('registerModalBody');
+      body.innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <span class="text-xs font-bold text-ps-cyan">${t('regTitle')}</span>
+            <h3 class="text-xl font-black text-white mt-1">${tour.title[state.lang]}</h3>
+            <p class="text-xs text-gray-400 mt-1">${t('regSubtitle')}</p>
+          </div>
+          <form onsubmit="submitRegistration(event, '${tour.id}')" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-300 mb-1.5">${t('regGamertag')}</label>
+              <input required type="text" value="Zaid_99" class="w-full px-4 py-2.5 rounded-xl bg-ps-surface border border-ps-border focus:border-ps-cyan focus:outline-none text-sm text-white"/>
+            </div>
+            ${tour.format === 'squad' ? `
+              <div>
+                <label class="block text-xs font-bold text-gray-300 mb-1.5">${t('regTeam')}</label>
+                <input type="text" value="Falcon Nova" class="w-full px-4 py-2.5 rounded-xl bg-ps-surface border border-ps-border focus:border-ps-cyan focus:outline-none text-sm text-white"/>
+              </div>
+            ` : ''}
+            <div>
+              <label class="block text-xs font-bold text-gray-300 mb-1.5">${t('regDiscord')}</label>
+              <input required type="text" value="zaid_99#0420" class="w-full px-4 py-2.5 rounded-xl bg-ps-surface border border-ps-border focus:border-ps-cyan focus:outline-none text-sm text-white"/>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-ps-cyan hover:bg-cyan-300 text-ps-bg font-extrabold text-sm glow-cyan transition-all">
+              ${t('regConfirm')}
+            </button>
+          </form>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function submitRegistration(e, tournamentId) {
+      e.preventDefault();
+      state.registeredIds.add(tournamentId);
+      const body = document.getElementById('registerModalBody');
+      body.innerHTML = `
+        <div class="text-center py-6 space-y-4">
+          <div class="w-16 h-16 rounded-full bg-ps-emerald/20 border border-ps-emerald/40 flex items-center justify-center text-3xl mx-auto">✓</div>
+          <h3 class="text-xl font-black text-white">${t('regSuccessTitle')}</h3>
+          <p class="text-sm text-gray-400">${t('regSuccessMsg')}</p>
+          <button onclick="closeRegisterModal(); render();" class="px-6 py-2.5 rounded-xl bg-ps-surface hover:bg-ps-border text-white font-bold text-sm transition-colors">
+            ${t('regClose')}
+          </button>
+        </div>
+      `;
+      showToast(t('toastReg'));
+    }
+
+    function closeRegisterModal() {
+      const modal = document.getElementById('registerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openReadmeModal() {
+      const modal = document.getElementById('readmeModal');
+      const body = document.getElementById('readmeModalBody');
+      body.innerHTML = `
+        <div class="space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-ps-purple/20 border border-ps-purple/40 text-purple-300 text-xs font-bold">README.md</span>
+            <h2 class="text-2xl font-black text-white mt-3">${t('readmeTitle')}</h2>
+            <p class="text-sm text-gray-300 mt-2 leading-relaxed">${t('readmeDesc')}</p>
+          </div>
+          <div class="rounded-2xl bg-ps-surface border border-ps-border p-4 space-y-2">
+            <h3 class="font-bold text-ps-cyan text-sm">${t('readmeFeatures')}</h3>
+            <ul class="text-xs sm:text-sm text-gray-300 space-y-1.5 list-disc list-inside">
+              <li>${t('readmeF1')}</li>
+              <li>${t('readmeF2')}</li>
+              <li>${t('readmeF3')}</li>
+              <li>${t('readmeF4')}</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-ps-surface border border-ps-border p-4 space-y-2">
+            <h3 class="font-bold text-ps-emerald text-sm">${t('readmeDeploy')}</h3>
+            <div class="text-xs sm:text-sm text-gray-300 space-y-1.5 font-mono">
+              <p>${t('readmeStep1')}</p>
+              <p>${t('readmeStep2')}</p>
+              <p>${t('readmeStep3')}</p>
+              <p class="text-ps-emerald">${t('readmeStep4')}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReadmeModal() {
+      const modal = document.getElementById('readmeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ------------------------------------------------------------
+       9. LIVE COUNTDOWN TIMER & MAIN RENDER
+    ------------------------------------------------------------ */
+    let remainingSeconds = 2 * 86400 + 14 * 3600 + 38 * 60 + 45;
+    function tickCountdown() {
+      if (remainingSeconds > 0) remainingSeconds--;
+      const d = Math.floor(remainingSeconds / 86400);
+      const h = Math.floor((remainingSeconds % 86400) / 3600);
+      const m = Math.floor((remainingSeconds % 3600) / 60);
+      const s = remainingSeconds % 60;
+      const elD = document.getElementById('cdDays');
+      if (elD) {
+        elD.textContent = String(d).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+      }
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      if (state.view === 'home') root.innerHTML = renderHomeView();
+      else if (state.view === 'explorer') root.innerHTML = renderExplorerView();
+      else if (state.view === 'details') root.innerHTML = renderDetailsView();
+      else if (state.view === 'profile') root.innerHTML = renderProfileView();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      updateStaticTranslations();
+      render();
+      setInterval(tickCountdown, 1000);
+    });
+  </script>
+</body>
+</html>
